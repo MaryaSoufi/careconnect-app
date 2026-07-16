@@ -2,12 +2,20 @@ import { useEffect, useState } from 'react'
 import TopNav from '../components/TopNav'
 import { useToast } from '../context/ToastContext'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { HeartDoodle } from '../components/Doodles'
 
 const MOOD_ICON = {
   good: '😊',
   okay: '😐',
   not_well: '😟',
   hospital: '🏥',
+}
+
+const MOOD_BORDER = {
+  good: 'border-l-sage-dark',
+  okay: 'border-l-mustard',
+  not_well: 'border-l-coral',
+  hospital: 'border-l-sky',
 }
 
 const STATUS_BADGE = {
@@ -151,17 +159,24 @@ export default function CareLogScreen() {
           {loading && <p className="text-xs text-ink-light">Loading care log…</p>}
           {loadError && <p className="text-xs text-coral">Couldn't load entries. Check your Supabase connection.</p>}
           {!loading && !loadError && entries.length === 0 && (
-            <p className="text-xs text-ink-light">No entries yet. Add today's update above.</p>
+            <div className="flex flex-col items-center gap-2 py-10 text-center">
+              <HeartDoodle className="h-12 w-12 opacity-80" />
+              <p className="font-hand text-lg text-ink-mid">No entries yet — add today's update above.</p>
+            </div>
           )}
 
           {entries.map((entry) => {
             const badge = STATUS_BADGE[entry.status] ?? STATUS_BADGE.pending
+            const borderColor = MOOD_BORDER[entry.mood] ?? 'border-l-hairline'
             return (
-              <div key={entry.id} className="mb-2.5 rounded-card border border-hairline bg-white p-4 shadow-card">
+              <div
+                key={entry.id}
+                className={`mb-2.5 rounded-card border border-hairline border-l-4 ${borderColor} bg-white p-4 shadow-card`}
+              >
                 <div className="mb-1.5 text-[11px] font-semibold text-ink-light">
                   {formatEntryTime(entry.created_at)}
                 </div>
-                <div className="mb-1 text-sm font-semibold text-ink">{entry.title}</div>
+                <div className="font-display mb-1 text-sm font-semibold text-ink">{entry.title}</div>
                 {entry.body && <div className="text-xs leading-relaxed text-ink-mid">{entry.body}</div>}
                 <div className="mt-2.5 flex items-center justify-between">
                   <span

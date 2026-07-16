@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import TopNav from '../components/TopNav'
 import { useTriage } from '../context/TriageContext'
 import { triageOptions } from '../data/triageData'
+import { PlantDoodle } from '../components/Doodles'
 
 const RESULT_STYLES = {
   monitor: { box: 'bg-sage border-l-4 border-sage-dark', title: 'text-sage-dark' },
@@ -29,8 +30,9 @@ export default function TriageScreen() {
       <TopNav eyebrow="Symptom checker" title="What's wrong? 🩺" />
       <div ref={scrollRef} className="screen-content flex-1 overflow-y-auto pb-6">
         <div className="px-5 pt-1">
-          <div className="mb-5 rounded-card bg-gradient-to-br from-coral to-[#D4556A] p-5 text-white">
-            <h2 className="mb-1 text-lg font-bold">Don't Google it.</h2>
+          <div className="relative mb-5 overflow-hidden rounded-card bg-gradient-to-br from-coral to-berry p-5 pr-16 text-white">
+            <PlantDoodle className="pointer-events-none absolute -bottom-3 -right-2 h-20 w-20 rotate-[18deg] opacity-90" />
+            <h2 className="font-display mb-1 text-lg font-semibold">Don't Google it.</h2>
             <p className="text-xs opacity-85">Answer a few questions and we'll tell you exactly what to do.</p>
           </div>
         </div>
@@ -39,26 +41,28 @@ export default function TriageScreen() {
           {messages.map((m) => (
             <div
               key={m.id}
-              className={`max-w-[80%] rounded-[20px] px-4 py-3 text-[13px] leading-relaxed ${
-                m.sender === 'bot'
-                  ? 'self-start rounded-bl-md border border-hairline bg-white text-ink shadow-card'
-                  : 'self-end rounded-br-md bg-sage-dark text-white'
-              }`}
+              className={`flex items-end gap-2 ${m.sender === 'bot' ? 'self-start' : 'flex-row-reverse self-end'}`}
             >
+              {m.sender === 'bot' && (
+                <span className="mb-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-sage text-sm">
+                  🌿
+                </span>
+              )}
               <div
-                className={`mb-1 text-[10px] font-semibold uppercase tracking-wide ${
-                  m.sender === 'bot' ? 'text-sage-dark' : 'text-white/70'
+                className={`max-w-[76%] rounded-[20px] px-4 py-3 text-[13px] leading-relaxed ${
+                  m.sender === 'bot'
+                    ? 'rounded-bl-md border border-hairline bg-white text-ink shadow-card'
+                    : 'rounded-br-md bg-sage-dark text-white'
                 }`}
               >
-                {m.sender === 'bot' ? '🌿 CareConnect' : 'You'}
+                {m.text}
               </div>
-              {m.text}
             </div>
           ))}
         </div>
 
         {optionsVisible && (
-          <div className="mt-1 flex flex-col gap-2 px-5">
+          <div className="mt-3 flex flex-col gap-2 px-5">
             {triageOptions.map((opt) => (
               <button
                 key={opt.key}
@@ -77,7 +81,7 @@ export default function TriageScreen() {
 
         {result && (
           <div className={`mx-5 mt-3 rounded-card p-4 ${RESULT_STYLES[result.level].box}`}>
-            <h4 className={`mb-1 text-sm font-bold ${RESULT_STYLES[result.level].title}`}>
+            <h4 className={`font-display mb-1 text-sm font-semibold ${RESULT_STYLES[result.level].title}`}>
               {result.icon} {result.title}
             </h4>
             <p className="text-xs leading-relaxed text-ink-mid">{result.msg}</p>

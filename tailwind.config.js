@@ -21,6 +21,26 @@ export default {
           DEFAULT: '#D4956A',
           light: '#FBF0E6',
         },
+        terracotta: {
+          DEFAULT: '#C1654A',
+          light: '#F4E1D6',
+        },
+        mustard: {
+          DEFAULT: '#D9A441',
+          light: '#FBF1DA',
+        },
+        sky: {
+          DEFAULT: '#5B84A6',
+          light: '#E3EBF1',
+        },
+        plum: {
+          DEFAULT: '#8C6A9C',
+          light: '#EFE6F2',
+        },
+        berry: {
+          DEFAULT: '#C15C7A',
+          light: '#F6E3E9',
+        },
         ink: {
           DEFAULT: '#2D2D2D',
           mid: '#5A5A5A',
@@ -31,6 +51,7 @@ export default {
       borderRadius: {
         card: '20px',
         'card-sm': '12px',
+        blob: '42% 58% 63% 37% / 41% 44% 56% 59%',
       },
       boxShadow: {
         card: '0 2px 12px rgba(74,124,89,0.08)',
@@ -44,6 +65,8 @@ export default {
           '"Segoe UI"',
           'sans-serif',
         ],
+        display: ['Fredoka', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        hand: ['Caveat', 'cursive'],
       },
     },
   },

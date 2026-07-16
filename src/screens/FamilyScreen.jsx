@@ -1,10 +1,11 @@
 import TopNav from '../components/TopNav'
 import { useToast } from '../context/ToastContext'
+import { SunDoodle } from '../components/Doodles'
 
 const FAMILY_MEMBERS = [
   {
     initials: 'JJ',
-    gradient: 'from-[#B5D5C5] to-sage-dark',
+    gradient: 'from-sage-mid to-sage-dark',
     name: 'Joanna J.',
     isYou: true,
     role: 'Primary caregiver · Berlin',
@@ -12,7 +13,7 @@ const FAMILY_MEMBERS = [
   },
   {
     initials: 'MJ',
-    gradient: 'from-[#B5C5D5] to-[#3D6B9E]',
+    gradient: 'from-sky to-[#3D5F7E]',
     name: 'Michael J.',
     role: 'Brother · Hamburg',
     status: 'Last active: 2 hrs ago',
@@ -20,7 +21,7 @@ const FAMILY_MEMBERS = [
   },
   {
     initials: 'SJ',
-    gradient: 'from-[#D5B5C5] to-[#9E3D6B]',
+    gradient: 'from-berry to-plum',
     name: 'Sophie J.',
     role: 'Sister · Munich',
     status: 'Last active: Yesterday',
@@ -46,14 +47,15 @@ export default function FamilyScreen() {
       <TopNav eyebrow="Shared care" title="Family 👨‍👩‍👧" />
       <div className="screen-content flex-1 overflow-y-auto pb-[100px]">
         <div className="px-5 pt-1">
-          <div className="mb-4 rounded-card bg-gradient-to-br from-amber to-[#C47D50] p-[18px] text-white">
-            <h3 className="mb-1 text-base font-bold">📄 Weekly summary ready</h3>
-            <p className="mb-3 text-xs opacity-85">
+          <div className="relative mb-4 overflow-hidden rounded-card bg-gradient-to-br from-amber to-terracotta p-[18px] pr-20 text-white">
+            <SunDoodle className="pointer-events-none absolute -bottom-4 -right-3 h-24 w-24" />
+            <h3 className="font-display mb-1 text-base font-semibold">📄 Weekly summary ready</h3>
+            <p className="mb-3 text-xs opacity-90">
               Your mum's care report for this week is ready to share. 7 log entries, 1 nurse reply.
             </p>
             <button
               onClick={() => showToast('Summary shared with your family! 📨')}
-              className="rounded-full bg-white px-[18px] py-2 text-xs font-bold text-amber"
+              className="rounded-full bg-white px-[18px] py-2 text-xs font-bold text-terracotta"
             >
               Share with family
             </button>
@@ -65,14 +67,16 @@ export default function FamilyScreen() {
 
           {FAMILY_MEMBERS.map((m) => (
             <div key={m.name} className="mb-2.5 flex items-center gap-3.5 rounded-card border border-hairline bg-white p-4 shadow-card">
-              <div className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${m.gradient} text-lg font-bold text-white`}>
+              <div className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${m.gradient} font-display text-base font-semibold text-white`}>
                 {m.initials}
               </div>
               <div className="flex-1">
-                <h4 className="text-sm font-bold text-ink">
+                <h4 className="font-display text-sm font-semibold text-ink">
                   {m.name}{' '}
                   {m.isYou && (
-                    <span className="rounded-full bg-sage px-1.5 py-0.5 text-[10px] text-sage-dark">You</span>
+                    <span className="inline-block -rotate-3 rounded-full bg-sage px-1.5 py-0.5 text-[10px] text-sage-dark">
+                      You
+                    </span>
                   )}
                 </h4>
                 <div className="mt-0.5 text-[11px] text-ink-light">{m.role}</div>

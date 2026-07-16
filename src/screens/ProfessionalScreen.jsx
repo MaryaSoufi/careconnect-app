@@ -1,10 +1,11 @@
 import TopNav from '../components/TopNav'
 import { useToast } from '../context/ToastContext'
+import { SparkleDoodle } from '../components/Doodles'
 
 const STATS = [
-  { num: '8', label: 'Years experience' },
-  { num: '<2h', label: 'Avg. reply time' },
-  { num: '4.9★', label: 'Rating' },
+  { num: '8', label: 'Years experience', accent: 'text-sage-dark' },
+  { num: '<2h', label: 'Avg. reply time', accent: 'text-terracotta' },
+  { num: '4.9★', label: 'Rating', accent: 'text-mustard' },
 ]
 
 const HISTORY = [
@@ -40,14 +41,15 @@ export default function ProfessionalScreen({ onNavigate }) {
     <>
       <TopNav eyebrow="Your professional" title="Nurse Sandra 👩‍⚕️" />
       <div className="screen-content flex-1 overflow-y-auto pb-[100px]">
-        <div className="mx-5 mt-1 flex items-start gap-4 rounded-card bg-gradient-to-br from-[#5B7FA6] to-[#3D6B9E] p-5 text-white">
-          <div className="relative flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-full border-[3px] border-white/40 bg-white/20 text-[28px] font-bold">
+        <div className="relative mx-5 mt-1 flex items-start gap-4 overflow-hidden rounded-card bg-gradient-to-br from-sky to-plum p-5 text-white">
+          <SparkleDoodle className="pointer-events-none absolute right-4 top-4 h-6 w-6" color="#FFFFFF" />
+          <div className="relative flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-full border-[3px] border-white/40 bg-white/20 font-display text-[26px] font-semibold">
             SR
             <div className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500" />
           </div>
           <div>
-            <h2 className="text-xl font-bold">Sandra R.</h2>
-            <div className="mt-0.5 text-[13px] opacity-80">Registered Nurse · Geriatrics</div>
+            <h2 className="font-display text-xl font-semibold">Sandra R.</h2>
+            <div className="mt-0.5 text-[13px] opacity-90">Registered Nurse · Geriatrics</div>
             <div className="mt-1.5 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold">
               ✓ Identity verified
             </div>
@@ -57,7 +59,7 @@ export default function ProfessionalScreen({ onNavigate }) {
         <div className="mx-5 mt-3.5 grid grid-cols-3 gap-2.5">
           {STATS.map((s) => (
             <div key={s.label} className="rounded-card-sm border border-hairline bg-white p-3.5 text-center shadow-card">
-              <div className="text-xl font-bold text-sage-dark">{s.num}</div>
+              <div className={`font-display text-xl font-semibold ${s.accent}`}>{s.num}</div>
               <div className="mt-0.5 text-[10px] text-ink-light">{s.label}</div>
             </div>
           ))}
