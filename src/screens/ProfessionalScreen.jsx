@@ -3,6 +3,7 @@ import TopNav from '../components/TopNav'
 import { useToast } from '../context/ToastContext'
 import { SparkleDoodle } from '../components/Doodles'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { demoMessages } from '../lib/demoData'
 
 const STATS = [
   { num: '8', label: 'Years experience', accent: 'text-sage-dark' },
@@ -40,6 +41,7 @@ export default function ProfessionalScreen() {
 
   const loadThread = async () => {
     if (!isSupabaseConfigured) {
+      setThread([...demoMessages])
       setLoading(false)
       return
     }
@@ -60,7 +62,12 @@ export default function ProfessionalScreen() {
     const text = input.trim()
     if (!text) return
     if (!isSupabaseConfigured) {
-      showToast('Connect Supabase to send real messages (see .env.example)')
+      setThread((prev) => [
+        ...prev,
+        { id: `local-${Date.now()}`, created_at: new Date().toISOString(), sender_role: 'caregiver', body: text },
+      ])
+      setInput('')
+      showToast('Sent locally (connect Supabase to persist this)')
       return
     }
     setSending(true)
@@ -122,13 +129,13 @@ export default function ProfessionalScreen() {
             </div>
 
             {!isSupabaseConfigured && (
-              <p className="px-[18px] py-3 text-xs text-ink-light">
-                Connect Supabase to send and receive real messages — see the README.
+              <p className="px-[18px] pt-3 text-xs text-ink-light">
+                Showing local demo data — connect Supabase to send and receive real messages (see the README).
               </p>
             )}
             {loading && <p className="px-[18px] py-3 text-xs text-ink-light">Loading conversation…</p>}
 
-            {isSupabaseConfigured && !loading && (
+            {!loading && (
               <div ref={threadRef} className="flex max-h-64 flex-col gap-2 overflow-y-auto px-[18px] py-3">
                 {thread.length === 0 && <p className="text-xs text-ink-light">No messages yet — say hello below.</p>}
                 {thread.map((m) => (

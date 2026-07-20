@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { demoCareLog, demoMessages, demoTriageSessions } from '../lib/demoData'
 import { useToast } from '../context/ToastContext'
 
 const VERDICT_BADGE = {
@@ -24,6 +25,9 @@ export default function FamilyDetailView() {
 
   const loadAll = async () => {
     if (!isSupabaseConfigured) {
+      setCareLog([...demoCareLog])
+      setTriageSessions([...demoTriageSessions])
+      setThread([...demoMessages])
       setLoading(false)
       return
     }
@@ -47,6 +51,11 @@ export default function FamilyDetailView() {
   }, [thread])
 
   const acknowledge = async (entry) => {
+    if (!isSupabaseConfigured) {
+      setCareLog((prev) => prev.map((e) => (e.id === entry.id ? { ...e, status: 'seen' } : e)))
+      showToast('Marked as seen (connect Supabase to persist this) ✓')
+      return
+    }
     const { error } = await supabase.from('care_log_entries').update({ status: 'seen' }).eq('id', entry.id)
     if (error) {
       showToast('Could not acknowledge — try again')
@@ -59,6 +68,17 @@ export default function FamilyDetailView() {
   const sendReply = async () => {
     const text = reply.trim()
     if (!text) return
+
+    if (!isSupabaseConfigured) {
+      setThread((prev) => [
+        ...prev,
+        { id: `local-${Date.now()}`, created_at: new Date().toISOString(), sender_role: 'nurse', sender_name: 'Nurse Sandra R.', body: text },
+      ])
+      setReply('')
+      showToast('Sent locally (connect Supabase to persist this)')
+      return
+    }
+
     setSending(true)
     const { data, error } = await supabase
       .from('messages')
@@ -74,18 +94,14 @@ export default function FamilyDetailView() {
     setReply('')
   }
 
-  if (!isSupabaseConfigured) {
-    return (
-      <div className="mx-auto max-w-3xl px-8 py-8">
-        <div className="rounded-card-sm border border-amber bg-amber-light p-4 text-sm text-ink-mid">
-          Supabase isn't connected, so this family's live data can't load — see the README.
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="mx-auto max-w-3xl px-8 py-8">
+      {!isSupabaseConfigured && (
+        <div className="mb-5 rounded-card-sm border border-amber bg-amber-light p-3 text-xs text-ink-mid">
+          Supabase isn't connected — showing local demo data. Actions here (acknowledging, replying) won't be saved.
+          See the README to connect a real database.
+        </div>
+      )}
       <div className="mb-6 flex items-center gap-4">
         <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sage-mid to-sage-dark font-display text-lg font-semibold text-white">
           JJ

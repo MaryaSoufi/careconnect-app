@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { demoCareLog, demoMessages } from '../lib/demoData'
 import { mockFamilies } from './mockFamilies'
 import { computeSlaDeadline, formatSlaCountdown } from './slaUtils'
 
@@ -12,6 +13,12 @@ export default function QueueView({ onOpenFamily }) {
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
+      const pending = demoCareLog.filter((e) => e.status === 'pending')
+      const unread = demoMessages.filter((m) => m.sender_role === 'caregiver' && !m.read_at)
+      setPendingLog(pending.length)
+      setUnreadMessages(unread.length)
+      const oldest = [...pending, ...unread].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))[0]
+      setSlaDeadline(computeSlaDeadline(oldest?.created_at))
       setLoading(false)
       return
     }
@@ -53,7 +60,7 @@ export default function QueueView({ onOpenFamily }) {
 
       {!isSupabaseConfigured && (
         <div className="mb-4 rounded-card-sm border border-amber bg-amber-light p-3 text-xs text-ink-mid">
-          Supabase isn't connected, so this queue can't show live data — see the README.
+          Supabase isn't connected — showing local demo data. See the README to connect a real database.
         </div>
       )}
 

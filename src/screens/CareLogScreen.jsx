@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import TopNav from '../components/TopNav'
 import { useToast } from '../context/ToastContext'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { demoCareLog } from '../lib/demoData'
 import { HeartDoodle } from '../components/Doodles'
 
 const MOOD_ICON = {
@@ -50,6 +51,7 @@ export default function CareLogScreen() {
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
+      setEntries([...demoCareLog])
       setLoading(false)
       return
     }
@@ -75,7 +77,14 @@ export default function CareLogScreen() {
       return
     }
     if (!isSupabaseConfigured) {
-      showToast('Connect Supabase to save entries (see .env.example)')
+      setEntries((prev) => [
+        { id: `local-${Date.now()}`, created_at: new Date().toISOString(), title: title.trim(), body: body.trim() || null, status: 'pending', mood: null },
+        ...prev,
+      ])
+      setTitle('')
+      setBody('')
+      setFormOpen(false)
+      showToast('Entry saved locally (connect Supabase to persist it) ✓')
       return
     }
     setSubmitting(true)
@@ -152,8 +161,9 @@ export default function CareLogScreen() {
 
           {!isSupabaseConfigured && (
             <div className="mb-3 rounded-card-sm border border-amber bg-amber-light p-3 text-xs text-ink-mid">
-              Supabase isn't connected yet, so entries won't persist. Add <code>VITE_SUPABASE_URL</code> and{' '}
-              <code>VITE_SUPABASE_ANON_KEY</code> to your <code>.env</code> file — see the README.
+              Supabase isn't connected — showing local demo data. New entries won't persist. Add{' '}
+              <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your <code>.env</code> file
+              to connect a real database — see the README.
             </div>
           )}
           {loading && <p className="text-xs text-ink-light">Loading care log…</p>}
