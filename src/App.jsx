@@ -17,26 +17,29 @@ const SCREENS = {
   pro: ProfessionalScreen,
 }
 
-function AppShell() {
+function AppShell({ onSwitchMode }) {
   const [activeScreen, setActiveScreen] = useState('home')
   const ActiveScreen = SCREENS[activeScreen]
 
   return (
-    <PhoneShell activeScreen={activeScreen} onNavigate={setActiveScreen}>
+    <PhoneShell activeScreen={activeScreen} onNavigate={setActiveScreen} onSwitchMode={onSwitchMode}>
       <ActiveScreen onNavigate={setActiveScreen} />
     </PhoneShell>
   )
 }
 
 export default function App() {
-  if (window.location.pathname.startsWith('/nurse')) {
-    return <NurseApp />
+  const [mode, setMode] = useState('caregiver')
+  const toggleMode = () => setMode((m) => (m === 'caregiver' ? 'nurse' : 'caregiver'))
+
+  if (mode === 'nurse') {
+    return <NurseApp onSwitchMode={toggleMode} />
   }
 
   return (
     <ToastProvider>
       <TriageProvider>
-        <AppShell />
+        <AppShell onSwitchMode={toggleMode} />
       </TriageProvider>
     </ToastProvider>
   )

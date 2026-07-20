@@ -4,13 +4,13 @@ import NurseHeader from './NurseHeader'
 import QueueView from './QueueView'
 import FamilyDetailView from './FamilyDetailView'
 
-function NurseShell() {
+function NurseShell({ onSwitchMode }) {
   const [openFamilyId, setOpenFamilyId] = useState(null)
   const view = openFamilyId ? 'family' : 'queue'
 
   return (
     <div className="page-backdrop min-h-screen bg-cream">
-      <NurseHeader view={view} onBack={() => setOpenFamilyId(null)} />
+      <NurseHeader view={view} onBack={() => setOpenFamilyId(null)} onSwitchMode={onSwitchMode} />
       {view === 'queue' ? (
         <QueueView onOpenFamily={setOpenFamilyId} />
       ) : (
@@ -20,10 +20,10 @@ function NurseShell() {
   )
 }
 
-export default function NurseApp() {
+export default function NurseApp({ onSwitchMode }) {
   return (
     <ToastProvider>
-      <NurseShell />
+      <NurseShell onSwitchMode={onSwitchMode} />
     </ToastProvider>
   )
 }

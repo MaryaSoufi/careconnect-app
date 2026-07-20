@@ -2,7 +2,7 @@ import StatusBar from './StatusBar'
 import BottomNav from './BottomNav'
 import { SparkleDoodle } from './Doodles'
 
-export default function PhoneShell({ activeScreen, onNavigate, children }) {
+export default function PhoneShell({ activeScreen, onNavigate, onSwitchMode, children }) {
   return (
     <div className="page-backdrop relative flex min-h-screen flex-col items-center overflow-hidden bg-cream p-4">
       <div className="pointer-events-none absolute -left-10 top-10 h-56 w-56 rounded-full bg-mustard-light opacity-60 blur-2xl" />
@@ -16,6 +16,13 @@ export default function PhoneShell({ activeScreen, onNavigate, children }) {
         {children}
         <BottomNav activeScreen={activeScreen} onNavigate={onNavigate} />
       </div>
+
+      <button
+        onClick={onSwitchMode}
+        className="relative z-10 mt-5 flex items-center gap-1.5 rounded-full border border-hairline bg-white/80 px-4 py-2 text-xs font-semibold text-ink-mid backdrop-blur transition-colors hover:bg-white hover:text-ink"
+      >
+        👩‍⚕️ Viewing as Joanna — switch to Nurse Sandra's dashboard
+      </button>
     </div>
   )
 }
