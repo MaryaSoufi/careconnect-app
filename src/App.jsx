@@ -7,6 +7,7 @@ import TriageScreen from './screens/TriageScreen'
 import CareLogScreen from './screens/CareLogScreen'
 import FamilyScreen from './screens/FamilyScreen'
 import ProfessionalScreen from './screens/ProfessionalScreen'
+import NurseApp from './nurse/NurseApp'
 
 const SCREENS = {
   home: HomeScreen,
@@ -28,6 +29,10 @@ function AppShell() {
 }
 
 export default function App() {
+  if (window.location.pathname.startsWith('/nurse')) {
+    return <NurseApp />
+  }
+
   return (
     <ToastProvider>
       <TriageProvider>

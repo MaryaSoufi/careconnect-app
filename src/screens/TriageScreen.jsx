@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import TopNav from '../components/TopNav'
 import { useTriage } from '../context/TriageContext'
-import { triageOptions } from '../data/triageData'
+import { symptomCategories } from '../data/decisionTrees'
 import { PlantDoodle } from '../components/Doodles'
 
 const RESULT_STYLES = {
@@ -11,19 +11,34 @@ const RESULT_STYLES = {
 }
 
 export default function TriageScreen() {
-  const { messages, optionsVisible, selectedKey, result, selectOption, sendFreeText } = useTriage()
+  const {
+    messages,
+    categoryVisible,
+    selectedCategory,
+    currentNode,
+    multiSelected,
+    done,
+    result,
+    selectCategory,
+    answerSingle,
+    toggleMultiValue,
+    submitMulti,
+    sendFreeText,
+  } = useTriage()
   const [input, setInput] = useState('')
   const scrollRef = useRef(null)
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-  }, [messages, result])
+  }, [messages, result, currentNode])
 
   const handleSend = () => {
     if (!input.trim()) return
     sendFreeText(input)
     setInput('')
   }
+
+  const showQuestion = currentNode && !done && currentNode.type !== 'freetext'
 
   return (
     <>
@@ -33,7 +48,9 @@ export default function TriageScreen() {
           <div className="relative mb-5 overflow-hidden rounded-card bg-gradient-to-br from-coral to-berry p-5 pr-16 text-white">
             <PlantDoodle className="pointer-events-none absolute -bottom-3 -right-2 h-20 w-20 rotate-[18deg] opacity-90" />
             <h2 className="font-display mb-1 text-lg font-semibold">Don't Google it.</h2>
-            <p className="text-xs opacity-85">Answer a few questions and we'll tell you exactly what to do.</p>
+            <p className="text-xs opacity-85">
+              Answer a few questions and we'll tell you exactly what to do — no diagnosis, just clear next steps.
+            </p>
           </div>
         </div>
 
@@ -61,21 +78,67 @@ export default function TriageScreen() {
           ))}
         </div>
 
-        {optionsVisible && (
+        {categoryVisible && (
           <div className="mt-3 flex flex-col gap-2 px-5">
-            {triageOptions.map((opt) => (
+            {symptomCategories.map((cat) => (
               <button
-                key={opt.key}
-                onClick={() => selectOption(opt.key)}
+                key={cat.key}
+                onClick={() => selectCategory(cat.key)}
                 className={`flex items-center gap-2.5 rounded-card-sm border-[1.5px] px-4 py-3 text-left text-[13px] font-medium transition-all ${
-                  selectedKey === opt.key
+                  selectedCategory === cat.key
                     ? 'border-sage-dark bg-sage font-semibold text-sage-dark'
                     : 'border-hairline bg-white text-ink hover:border-sage-mid hover:bg-sage hover:text-sage-dark'
                 }`}
               >
+                {cat.icon} {cat.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showQuestion && currentNode.type === 'single' && (
+          <div className="mt-3 flex flex-col gap-2 px-5">
+            {currentNode.options.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => answerSingle(opt.value, opt.label)}
+                className="rounded-card-sm border-[1.5px] border-hairline bg-white px-4 py-3 text-left text-[13px] font-medium text-ink transition-all hover:border-sage-mid hover:bg-sage hover:text-sage-dark"
+              >
                 {opt.label}
               </button>
             ))}
+          </div>
+        )}
+
+        {showQuestion && currentNode.type === 'multi' && (
+          <div className="mt-3 flex flex-col gap-2 px-5">
+            {currentNode.options.map((opt) => {
+              const checked = multiSelected.includes(opt.value)
+              return (
+                <button
+                  key={opt.value}
+                  onClick={() => toggleMultiValue(opt.value)}
+                  className={`flex items-center gap-2.5 rounded-card-sm border-[1.5px] px-4 py-3 text-left text-[13px] font-medium transition-all ${
+                    checked ? 'border-sage-dark bg-sage text-sage-dark' : 'border-hairline bg-white text-ink hover:border-sage-mid'
+                  }`}
+                >
+                  <span
+                    className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[5px] border-2 text-[10px] ${
+                      checked ? 'border-sage-dark bg-sage-dark text-white' : 'border-hairline'
+                    }`}
+                  >
+                    {checked && '✓'}
+                  </span>
+                  {opt.label}
+                </button>
+              )
+            })}
+            <button
+              onClick={submitMulti}
+              className="mt-1 rounded-card-sm bg-sage-dark px-4 py-3 text-[13px] font-bold text-white transition-colors hover:bg-sage-mid"
+            >
+              Continue
+            </button>
           </div>
         )}
 
@@ -84,7 +147,7 @@ export default function TriageScreen() {
             <h4 className={`font-display mb-1 text-sm font-semibold ${RESULT_STYLES[result.level].title}`}>
               {result.icon} {result.title}
             </h4>
-            <p className="text-xs leading-relaxed text-ink-mid">{result.msg}</p>
+            <p className="text-xs leading-relaxed text-ink-mid">{result.reason}</p>
           </div>
         )}
       </div>

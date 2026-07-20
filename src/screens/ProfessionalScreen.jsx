@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import TopNav from '../components/TopNav'
 import { useToast } from '../context/ToastContext'
 import { SparkleDoodle } from '../components/Doodles'
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
 
 const STATS = [
   { num: '8', label: 'Years experience', accent: 'text-sage-dark' },
@@ -9,12 +11,6 @@ const STATS = [
 ]
 
 const HISTORY = [
-  {
-    icon: '💬',
-    iconBg: 'bg-sage',
-    title: "Sandra replied to your ankle question",
-    sub: 'Yesterday · "Monitor for 24h. If it spreads, call me."',
-  },
   {
     icon: '🩺',
     iconBg: 'bg-coral-light',
@@ -29,12 +25,58 @@ const HISTORY = [
   },
 ]
 
-export default function ProfessionalScreen({ onNavigate }) {
-  const { showToast } = useToast()
+function formatMessageTime(iso) {
+  const date = new Date(iso)
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
 
-  const handleContact = () => {
-    onNavigate('triage')
-    showToast('Connected to Nurse Sandra 💬')
+export default function ProfessionalScreen() {
+  const { showToast } = useToast()
+  const [thread, setThread] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const threadRef = useRef(null)
+
+  const loadThread = async () => {
+    if (!isSupabaseConfigured) {
+      setLoading(false)
+      return
+    }
+    const { data, error } = await supabase.from('messages').select('*').order('created_at', { ascending: true })
+    if (!error) setThread(data)
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadThread()
+  }, [])
+
+  useEffect(() => {
+    if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight
+  }, [thread])
+
+  const handleSend = async () => {
+    const text = input.trim()
+    if (!text) return
+    if (!isSupabaseConfigured) {
+      showToast('Connect Supabase to send real messages (see .env.example)')
+      return
+    }
+    setSending(true)
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({ sender_role: 'caregiver', body: text })
+      .select()
+      .single()
+    setSending(false)
+    if (error) {
+      showToast('Could not send — try again')
+      return
+    }
+    setThread((prev) => [...prev, data])
+    setInput('')
+    showToast('Message sent to Nurse Sandra ✓')
   }
 
   return (
@@ -74,12 +116,60 @@ export default function ProfessionalScreen({ onNavigate }) {
             </p>
           </div>
 
-          <button
-            onClick={handleContact}
-            className="flex w-full items-center justify-center gap-2 rounded-card bg-sage-dark py-4 text-[15px] font-bold text-white transition-colors hover:bg-sage-mid"
-          >
-            💬 Send a message to Sandra
-          </button>
+          <div className="rounded-card border border-hairline bg-white shadow-card">
+            <div className="border-b border-hairline px-[18px] py-3 text-[11px] font-semibold uppercase tracking-wide text-ink-light">
+              Messages
+            </div>
+
+            {!isSupabaseConfigured && (
+              <p className="px-[18px] py-3 text-xs text-ink-light">
+                Connect Supabase to send and receive real messages — see the README.
+              </p>
+            )}
+            {loading && <p className="px-[18px] py-3 text-xs text-ink-light">Loading conversation…</p>}
+
+            {isSupabaseConfigured && !loading && (
+              <div ref={threadRef} className="flex max-h-64 flex-col gap-2 overflow-y-auto px-[18px] py-3">
+                {thread.length === 0 && <p className="text-xs text-ink-light">No messages yet — say hello below.</p>}
+                {thread.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`flex flex-col ${m.sender_role === 'nurse' ? 'items-start' : 'items-end'}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[13px] leading-relaxed ${
+                        m.sender_role === 'nurse'
+                          ? 'rounded-bl-sm bg-sage text-sage-dark'
+                          : 'rounded-br-sm bg-sage-dark text-white'
+                      }`}
+                    >
+                      {m.body}
+                    </div>
+                    <span className="mt-0.5 px-1 text-[10px] text-ink-light">
+                      {m.sender_role === 'nurse' ? 'Sandra' : 'You'} · {formatMessageTime(m.created_at)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 border-t border-hairline p-3">
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                placeholder="Message Sandra..."
+                className="flex-1 rounded-full border-none bg-peach px-4 py-2.5 text-[13px] text-ink outline-none placeholder:text-ink-light"
+              />
+              <button
+                onClick={handleSend}
+                disabled={sending}
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-sage-dark text-base text-white transition-colors hover:bg-sage-mid disabled:opacity-60"
+              >
+                →
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="mt-5 px-5">

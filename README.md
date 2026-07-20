@@ -1,7 +1,8 @@
 # CareConnect
 
-React + Tailwind rebuild of the CareConnect caregiver app prototype, with a Supabase-backed
-care log. 5 screens: Home, Symptom triage, Care log, Family sharing, Professional profile.
+React + Tailwind rebuild of the CareConnect caregiver app prototype, with a Supabase backend.
+5 caregiver screens (Home, Symptom triage, Care log, Family sharing, Professional profile) plus
+a standalone Nurse Dashboard at `/nurse`.
 
 This project was scaffolded without running `npm install` — Node.js isn't installed on the
 machine it was built on. Follow the steps below in order; nothing has been build-tested yet.
@@ -28,8 +29,9 @@ npm install
 
 1. Create a free project at https://supabase.com.
 2. In the Supabase dashboard, go to **SQL Editor → New query**, paste the contents of
-   [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the
-   `care_log_entries` table (with row-level security enabled) and adds 3 seed entries.
+   [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates three tables —
+   `care_log_entries`, `messages` (caregiver ↔ nurse thread), and `triage_sessions`
+   (decision-tree verdict history) — all with row-level security enabled, plus seed rows.
 3. Go to **Project Settings → API** and copy the **Project URL** and **anon public** key.
 4. Copy `.env.example` to `.env` and fill in those two values:
 
@@ -74,22 +76,44 @@ it will prompt for the same environment variables on first deploy.
 
 ## What's real vs. demo data
 
-- **Care log**: fully wired to Supabase — entries you add are inserted into the
-  `care_log_entries` table and persist. The mood check-in on the Home screen also saves a row.
-- **Symptom triage, Family sharing, Professional profile**: same scripted/static demo
-  behavior as the original HTML prototype (toasts, canned chat replies) — no backend calls,
-  matching the original prototype's scope.
+- **Care log**: fully wired to Supabase — entries you add insert into `care_log_entries` and
+  persist. The mood check-in on Home also saves a row.
+- **Symptom triage**: a real deterministic decision-tree engine (`src/data/decisionTrees.js` +
+  `src/lib/triageEngine.js`) — no AI, no diagnosis, just branching questions with red-flag
+  escalation, modeled on the structure described in the offline-triage build spec (originally
+  written question text, not copied from any licensed instrument). Every completed session
+  writes a row to `triage_sessions` with the rule that fired, for auditability.
+- **Messaging**: the Professional screen's message thread and the Nurse Dashboard's reply box
+  both read/write the same `messages` table — a message sent from one shows up on the other on
+  next load (no realtime websocket sync — refresh/reopen to see the update, which is enough for
+  a live demo across two browser windows).
+- **Nurse Dashboard** (`/nurse`): shows one live family (Johnes — Joanna's, backed by the same
+  Supabase tables as the caregiver app) plus two static "preview" rows so the queue doesn't look
+  single-purpose. There's no login — this is a demo route, not a real multi-tenant/auth system.
+  Acknowledging a care log entry here sets its status to `seen`, which the caregiver's Care Log
+  screen will reflect.
+- **Family sharing**: still static/scripted demo behavior, unchanged from the original prototype.
+
+### Scope note
+
+This app implements two pieces from a much larger platform spec (nurse dashboard + a
+decision-tree triage engine) as demo-quality features inside the existing Vite/React/Supabase
+app. It does **not** implement: multi-role auth, a Partner Agency/Ops console, GDPR consent
+capture or audit logging, an on-device offline LLM, or FHIR/ePA export — those require a real
+backend (Postgres/Prisma, Auth.js) and were out of scope for this prototype. See the spec files
+this was built from if picking this up as a bigger project later.
 
 ## Project structure
 
 ```
 src/
-  components/    shared UI: PhoneShell, StatusBar, TopNav, BottomNav
-  context/       ToastContext (toast notifications), TriageContext (chat state)
-  data/          triageData.js — symptom -> guidance mapping
-  lib/           supabaseClient.js
+  components/    shared UI: PhoneShell, StatusBar, TopNav, BottomNav, Doodles (SVG illustrations)
+  context/       ToastContext (toast notifications), TriageContext (triage session state)
+  data/          decisionTrees.js — the triage decision trees
+  lib/           supabaseClient.js, triageEngine.js (tree-walking logic)
   screens/       HomeScreen, TriageScreen, CareLogScreen, FamilyScreen, ProfessionalScreen
-  App.jsx        screen router (phone-app style, no URL routing)
+  nurse/         standalone Nurse Dashboard (NurseApp, QueueView, FamilyDetailView, ...)
+  App.jsx        caregiver screen router + /nurse path split (phone-app style, no router lib)
 supabase/
-  schema.sql     care_log_entries table + seed rows
+  schema.sql     care_log_entries, messages, triage_sessions tables + seed rows
 ```

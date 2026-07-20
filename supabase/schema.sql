@@ -28,8 +28,68 @@ create policy "Anyone can insert care log entries"
   on care_log_entries for insert
   with check (true);
 
+create policy "Anyone can update care log entries"
+  on care_log_entries for update
+  using (true);
+
 -- Seed data so the Care Log screen isn't empty on first load.
 insert into care_log_entries (title, body, mood, status, created_at) values
   ('Morning medication given', 'Gave all 3 tablets with breakfast. She ate well and was in a good mood. No complaints.', 'good', 'seen', now() - interval '1 hour'),
   ('Slight swelling in left ankle', 'Noticed puffiness around the ankle after dinner. She said it didn''t hurt. Elevated leg as instructed.', 'okay', 'responded', now() - interval '18 hours'),
   ('Doctor appointment', 'GP visit for quarterly check. Blood pressure 130/85 — slightly high. New blood pressure meds prescribed.', 'hospital', 'seen', now() - interval '3 days');
+
+-- Messages: simple caregiver <-> nurse thread for the single demo family.
+-- Modeled on the Message entity in the nurse-platform build spec, minus
+-- multi-family/auth scoping (this prototype has one demo family, no auth).
+create table if not exists messages (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  sender_role text not null check (sender_role in ('caregiver', 'nurse')),
+  sender_name text not null default 'Joanna J.',
+  body text not null,
+  read_at timestamptz
+);
+
+alter table messages enable row level security;
+
+create policy "Anyone can read messages"
+  on messages for select
+  using (true);
+
+create policy "Anyone can insert messages"
+  on messages for insert
+  with check (true);
+
+create policy "Anyone can update messages"
+  on messages for update
+  using (true);
+
+insert into messages (sender_role, sender_name, body, created_at) values
+  ('nurse', 'Nurse Sandra R.', 'Hi Joanna — just following up on the ankle swelling from yesterday. How does it look this morning?', now() - interval '20 hours'),
+  ('caregiver', 'Joanna J.', 'Much better, the puffiness is almost gone. Thank you for checking in!', now() - interval '19 hours');
+
+-- Triage sessions: one row per completed symptom-triage decision-tree run,
+-- from the offline triage engine (see src/data/decisionTrees.js). Kept
+-- auditable per the spec: every verdict records which rule fired.
+create table if not exists triage_sessions (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  symptom_category text not null,
+  symptom_label text not null,
+  verdict text not null check (verdict in ('monitor', 'call_nurse', 'er')),
+  triggered_rule_id text not null,
+  reason text not null
+);
+
+alter table triage_sessions enable row level security;
+
+create policy "Anyone can read triage sessions"
+  on triage_sessions for select
+  using (true);
+
+create policy "Anyone can insert triage sessions"
+  on triage_sessions for insert
+  with check (true);
+
+insert into triage_sessions (symptom_category, symptom_label, verdict, triggered_rule_id, reason, created_at) values
+  ('fall', 'Fall or injury', 'call_nurse', 'cannot_bear_weight', 'She was unable to put weight on her leg normally after the fall, so a nurse should assess it the same day.', now() - interval '3 days');
