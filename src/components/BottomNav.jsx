@@ -1,21 +1,11 @@
-import { useTriage } from '../context/TriageContext'
-
 const NAV_ITEMS = [
   { key: 'home', icon: '🏠', label: 'Home' },
-  { key: 'triage', icon: '🩺', label: 'Symptom' },
   { key: 'log', icon: '📋', label: 'Care log' },
   { key: 'family', icon: '👨‍👩‍👧', label: 'Family' },
   { key: 'pro', icon: '👩‍⚕️', label: 'My Nurse' },
 ]
 
 export default function BottomNav({ activeScreen, onNavigate }) {
-  const { reset } = useTriage()
-
-  const handleClick = (key) => {
-    if (key === 'triage') reset()
-    onNavigate(key)
-  }
-
   return (
     <nav className="sticky bottom-0 flex flex-shrink-0 justify-around border-t border-hairline bg-offwhite/95 px-2 pb-6 pt-2 backdrop-blur-md">
       {NAV_ITEMS.map((item) => {
@@ -23,7 +13,7 @@ export default function BottomNav({ activeScreen, onNavigate }) {
         return (
           <button
             key={item.key}
-            onClick={() => handleClick(item.key)}
+            onClick={() => onNavigate(item.key)}
             className="flex min-h-touch flex-col items-center justify-center gap-1 rounded-card-sm border-none bg-transparent px-2.5 py-1 transition-colors"
           >
             <span

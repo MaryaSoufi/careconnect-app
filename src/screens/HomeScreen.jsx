@@ -3,15 +3,10 @@ import TopNav from '../components/TopNav'
 import PresenceRing from '../components/PresenceRing'
 import MedicationStrip from '../components/MedicationStrip'
 import { useToast } from '../context/ToastContext'
+import { useTriage } from '../context/TriageContext'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
 import { HugDoodle } from '../components/Doodles'
 import { initialReminders } from '../lib/medicationReminders'
-
-const TAPS = [
-  { icon: '📋', label: 'Care Log', target: 'log' },
-  { icon: '👨‍👩‍👧', label: 'Family', target: 'family' },
-  { icon: '👩‍⚕️', label: 'My Nurse', target: 'pro' },
-]
 
 const MOODS = [
   { key: 'good', label: '😊', word: 'Good' },
@@ -23,9 +18,15 @@ const TODAY_LABEL = new Date().toLocaleDateString([], { weekday: 'short', month:
 
 export default function HomeScreen({ onNavigate }) {
   const { showToast } = useToast()
+  const { reset } = useTriage()
   const [selectedMood, setSelectedMood] = useState(null)
   const [saving, setSaving] = useState(false)
   const [reminders, setReminders] = useState(initialReminders)
+
+  const startTriage = () => {
+    reset()
+    onNavigate('triage')
+  }
 
   const handleMood = async (mood) => {
     setSelectedMood(mood.key)
@@ -51,26 +52,13 @@ export default function HomeScreen({ onNavigate }) {
 
         <div className="mx-5 mb-5">
           <button
-            onClick={() => onNavigate('triage')}
+            onClick={startTriage}
             className="flex min-h-[168px] w-full flex-col items-center justify-center gap-2 rounded-card bg-gradient-to-br from-[#3A5F5F] via-teal to-[#1F3838] px-5 py-6 text-white shadow-card-md transition-transform active:scale-[0.98]"
           >
             <HugDoodle className="mb-1 h-14 w-14" />
             <span className="text-xl font-semibold">What's wrong?</span>
             <span className="text-xs opacity-75">tap to start · one question at a time</span>
           </button>
-        </div>
-
-        <div className="mx-5 mb-5 flex justify-around">
-          {TAPS.map((tap) => (
-            <button
-              key={tap.target}
-              onClick={() => onNavigate(tap.target)}
-              className="flex min-h-touch flex-col items-center gap-1 px-3"
-            >
-              <span className="text-xl">{tap.icon}</span>
-              <span className="text-[11px] font-medium text-teal">{tap.label}</span>
-            </button>
-          ))}
         </div>
 
         <div className="mb-5 px-5">
