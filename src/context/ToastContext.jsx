@@ -18,7 +18,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       <div
-        className={`sticker fixed bottom-32 left-1/2 z-[100] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3E2A22] px-5 py-3 text-sm font-medium text-white transition-all duration-300 ${
+        className={`sticker fixed bottom-32 left-1/2 z-[100] -translate-x-1/2 whitespace-nowrap rounded-full bg-teal px-5 py-3 text-sm font-medium text-white transition-all duration-300 ${
           visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0 pointer-events-none'
         }`}
       >

@@ -9,7 +9,7 @@ function NurseShell({ onSwitchMode }) {
   const view = openFamilyId ? 'family' : 'queue'
 
   return (
-    <div className="page-backdrop min-h-screen bg-cream">
+    <div className="page-backdrop min-h-screen bg-offwhite">
       <NurseHeader view={view} onBack={() => setOpenFamilyId(null)} onSwitchMode={onSwitchMode} />
       {view === 'queue' ? (
         <QueueView onOpenFamily={setOpenFamilyId} />

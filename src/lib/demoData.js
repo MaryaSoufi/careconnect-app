@@ -9,12 +9,22 @@ const daysAgo = (d) => hoursAgo(d * 24)
 
 export const demoCareLog = [
   {
+    id: 'demo-log-0',
+    created_at: hoursAgo(0.5),
+    title: 'Fever spike, 38.9°C',
+    body: 'Woke up from her nap feeling very warm. Gave a fever reducer and re-checked 30 min later — still elevated.',
+    mood: 'not_well',
+    status: 'pending',
+    urgent: true,
+  },
+  {
     id: 'demo-log-1',
     created_at: hoursAgo(1),
     title: 'Morning medication given',
     body: 'Gave all 3 tablets with breakfast. She ate well and was in a good mood. No complaints.',
     mood: 'good',
     status: 'seen',
+    urgent: false,
   },
   {
     id: 'demo-log-2',
@@ -23,6 +33,7 @@ export const demoCareLog = [
     body: "A little more tired than usual, napped longer than normal. Nothing else out of the ordinary.",
     mood: 'okay',
     status: 'pending',
+    urgent: false,
   },
   {
     id: 'demo-log-3',
@@ -31,6 +42,7 @@ export const demoCareLog = [
     body: "Noticed puffiness around the ankle after dinner. She said it didn't hurt. Elevated leg as instructed.",
     mood: 'okay',
     status: 'responded',
+    urgent: false,
   },
   {
     id: 'demo-log-4',
@@ -39,7 +51,12 @@ export const demoCareLog = [
     body: 'GP visit for quarterly check. Blood pressure 130/85 — slightly high. New blood pressure meds prescribed.',
     mood: 'hospital',
     status: 'seen',
+    urgent: false,
   },
+]
+
+export const demoDocuments = [
+  { id: 'demo-doc-1', created_at: daysAgo(42), label: 'GP discharge letter', file_name: 'discharge-summary-2026-06.pdf' },
 ]
 
 export const demoMessages = [

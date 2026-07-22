@@ -1,4 +1,4 @@
--- CareConnect: care log table
+-- carecircle: care log table
 -- Run this in the Supabase SQL editor (Project -> SQL Editor -> New query).
 
 create extension if not exists pgcrypto;
@@ -11,8 +11,12 @@ create table if not exists care_log_entries (
   mood text,                -- emoji shown on the entry card, e.g. 'good' | 'okay' | 'not_well'
   status text not null default 'pending'
     check (status in ('pending', 'seen', 'responded')),
-  created_by text default 'Joanna J.'
+  created_by text default 'Joanna J.',
+  urgent boolean not null default false  -- Team_Alignment_MVP_Plan.md: hard/urgent nurse flag
 );
+
+-- Safe to re-run on a database created before the urgent flag existed.
+alter table care_log_entries add column if not exists urgent boolean not null default false;
 
 -- Demo-only access policy: this prototype has no auth system yet, so every
 -- row is readable/writable by anyone with the anon key. Before using this
@@ -93,3 +97,26 @@ create policy "Anyone can insert triage sessions"
 
 insert into triage_sessions (symptom_category, symptom_label, verdict, triggered_rule_id, reason, created_at) values
   ('fall', 'Fall or injury', 'call_nurse', 'cannot_bear_weight', 'She was unable to put weight on her leg normally after the fall, so a nurse should assess it the same day.', now() - interval '3 days');
+
+-- Documents: eHR-lite attachment metadata (Team_Alignment_MVP_Plan.md
+-- calls this out explicitly as metadata-only for the MVP — filename and
+-- label, not a real ePA/FHIR integration or even real file bytes).
+create table if not exists documents (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  label text not null,
+  file_name text not null
+);
+
+alter table documents enable row level security;
+
+create policy "Anyone can read documents"
+  on documents for select
+  using (true);
+
+create policy "Anyone can insert documents"
+  on documents for insert
+  with check (true);
+
+insert into documents (label, file_name, created_at) values
+  ('GP discharge letter', 'discharge-summary-2026-06.pdf', now() - interval '6 weeks');

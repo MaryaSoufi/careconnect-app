@@ -4,69 +4,57 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#FDF6EE',
-        warmwhite: '#FFFBF7',
-        peach: '#F5E6D3',
-        sage: {
-          DEFAULT: '#E8F0E8',
-          dark: '#4A7C59',
-          mid: '#6B9E7A',
-          light: '#C8DEC8',
+        // CareCircle brand tokens (CareCircle_Brand_Implementation_Guide.md, Section 3)
+        offwhite: '#F2F4F3',
+        teal: {
+          DEFAULT: '#2F4F4F', // Deep Teal — primary text, nav, buttons, wordmark
+          mid: '#7FAAA2', // Medium Teal — decorative: icon fills, borders
+          tint: '#E7EEEC',
         },
-        coral: {
-          DEFAULT: '#E8735A',
-          light: '#FAE8E4',
+        sage: {
+          DEFAULT: '#A8C5BC', // Light Sage — decorative: card fills, hover states
+          tint: '#EDF3F1',
         },
         amber: {
-          DEFAULT: '#D4956A',
-          light: '#FBF0E6',
+          DEFAULT: '#E0B16E', // Signature accent — CTA highlights, logo center, badges
+          tint: '#FBF1E2',
         },
-        terracotta: {
-          DEFAULT: '#C1654A',
-          light: '#F4E1D6',
+        // Functional verdict colors — kept exactly as CareConnect_Design_System.md
+        // defines them; the brand refresh above never touches these three.
+        verdict: {
+          monitor: '#3E6B44',
+          'monitor-tint': '#E3EDE4',
+          call: '#A8650F',
+          'call-tint': '#F5E9D8',
+          er: '#A5342A',
+          'er-tint': '#F3DEDB',
         },
-        mustard: {
-          DEFAULT: '#D9A441',
-          light: '#FBF1DA',
-        },
-        sky: {
-          DEFAULT: '#5B84A6',
-          light: '#E3EBF1',
-        },
-        plum: {
-          DEFAULT: '#8C6A9C',
-          light: '#EFE6F2',
-        },
-        berry: {
-          DEFAULT: '#C15C7A',
-          light: '#F6E3E9',
-        },
-        ink: {
-          DEFAULT: '#2D2D2D',
-          mid: '#5A5A5A',
-          light: '#8A8A8A',
-        },
-        hairline: '#EDE0D0',
+        hairline: '#DCE4E1',
       },
       borderRadius: {
         card: '20px',
         'card-sm': '12px',
-        blob: '42% 58% 63% 37% / 41% 44% 56% 59%',
       },
       boxShadow: {
-        card: '0 2px 12px rgba(74,124,89,0.08)',
-        'card-md': '0 4px 24px rgba(74,124,89,0.12)',
+        card: '0 2px 12px rgba(47,79,79,0.08)',
+        'card-md': '0 4px 24px rgba(47,79,79,0.12)',
         phone: '0 32px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.06)',
       },
       fontFamily: {
-        sans: [
-          '-apple-system',
-          'BlinkMacSystemFont',
-          '"Segoe UI"',
-          'sans-serif',
-        ],
-        display: ['Fredoka', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        hand: ['Caveat', 'cursive'],
+        sans: ['Poppins', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+      },
+      minHeight: {
+        touch: '56px',
+      },
+      keyframes: {
+        ringpulse: {
+          '0%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.06)' },
+          '100%': { transform: 'scale(1)' },
+        },
+      },
+      animation: {
+        ringpulse: 'ringpulse 400ms ease-out 1',
       },
     },
   },
